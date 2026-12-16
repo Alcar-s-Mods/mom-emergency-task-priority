@@ -2,7 +2,7 @@
 
 **Adds Emergency (!!) to Task Priority: mark any task as an emergency so your mages drop everything to do it, without waking anyone who is asleep.**
 
-Download: [GitHub Releases](../../releases) · Nexus Mods (coming soon)
+Download: [GitHub Releases](../../releases) · [Nexus Mods](https://www.nexusmods.com/mindovermagic/mods/11)
 
 > **Works with [Mod Menu](https://github.com/Alcar-s-Mods/mom-mod-menu):** change these settings in game, in the Mods tab of the Settings window.
 
