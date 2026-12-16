@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>EmergencyTaskPriority</AssemblyName>
+    <RootNamespace>EmergencyTaskPriority</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Deterministic>true</Deterministic>
+    <!-- Keep local folder paths out of the DLL (the debug info otherwise embeds the build path). -->
+    <PathMap>$(MSBuildProjectDirectory)=EmergencyTaskPriority</PathMap>
+    <!-- Game DLLs reference mscorlib 4.0; ignore the facade conflict warnings. -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <!-- AI disclosure, readable from the DLL by mod sites and tools. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="AI_Assisted_Creation" Value="Code, refactoring and documentation written with AI assistance (Claude); reviewed and tested in game by the author." />
+    <AssemblyMetadata Include="AI_Model_Vendor" Value="Anthropic" />
+  </ItemGroup>
+
+  <!-- Where Mod Menu checks for updates (latest published GitHub release, tag vX.Y.Z). Add ModMenu.NexusUrl once the Nexus page exists. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="ModMenu.UpdateUrl" Value="https://github.com/Alcar-s-Mods/mom-emergency-task-priority" />
+  </ItemGroup>
+
+  <!-- Path to the game install. Override on the command line (-p:GameDir=...) or in a
+       GameDir.props file next to this csproj (git-ignored). -->
+  <Import Project="GameDir.props" Condition="Exists('GameDir.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\MindOverMagic</GameDir>
+    <ManagedDir>$(GameDir)\mindovermagic_Data\Managed</ManagedDir>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+    <PluginDir>$(GameDir)\BepInEx\plugins\EmergencyTaskPriority</PluginDir>
+    <!-- A plain build never writes into the game folder; pass -p:CopyToGame=true to install the DLL. -->
+    <CopyToGame Condition="'$(CopyToGame)' == ''">false</CopyToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="View"><HintPath>$(ManagedDir)\View.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ViewState"><HintPath>$(ManagedDir)\ViewState.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UIWidgetsSystem"><HintPath>$(ManagedDir)\UIWidgetsSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Simulation"><HintPath>$(ManagedDir)\Simulation.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Common"><HintPath>$(ManagedDir)\Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ThirdParty"><HintPath>$(ManagedDir)\ThirdParty.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Single source for the mod version: BepInPlugin needs a compile-time constant, so the
+       <Version> above is written into a generated BuildInfo class before compiling. -->
+  <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="// Generated from the csproj, do not edit.;namespace EmergencyTaskPriority { internal static class BuildInfo { public const string Version = &quot;$(Version)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(BuildInfoFile)" />
+      <FileWrites Include="$(BuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyPluginToGame" AfterTargets="Build" Condition="'$(CopyToGame)' == 'true' And Exists('$(GameDir)\BepInEx')">
+    <MakeDir Directories="$(PluginDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
+    <Message Importance="high" Text="EmergencyTaskPriority copied to $(PluginDir)" />
+  </Target>
+
+</Project>
